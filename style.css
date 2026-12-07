@@ -733,3 +733,124 @@ button {
     font-size: 1.05rem;
   }
 }
+/* Mode In-Game: Padat agar HUD + Cerita + Brankas + Keypad Muat 1 Layar */
+  .hud {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 6px 8px;
+  }
+
+  .hud-item {
+    padding: 4px 4px;
+    border-radius: 7px;
+  }
+
+  .hud-item .label {
+    font-size: 0.56rem;
+    letter-spacing: 0.4px;
+  }
+
+  .hud-item .value {
+    font-size: 0.85rem;
+  }
+
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 8px 8px;
+    overflow: hidden;
+  }
+
+  .briefing-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 8px 10px;
+    border-radius: 9px;
+    overflow-y: auto;
+  }
+
+  .badge {
+    font-size: 0.6rem;
+    padding: 2px 7px;
+    margin-bottom: 4px;
+  }
+
+  .panel-header h2 {
+    font-size: 0.92rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .story-text {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  .hint-box {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 0.74rem;
+    line-height: 1.3;
+  }
+
+  .hint-box strong {
+    font-size: 0.64rem;
+    margin-bottom: 1px;
+  }
+
+  .action-bar {
+    padding-top: 2px;
+    gap: 6px;
+  }
+
+  .action-bar button {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+
+  .vault-panel {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    border-radius: 9px;
+  }
+
+  .vault-status {
+    font-size: 0.68rem;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+  }
+
+  .display-screen {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  .screen-top {
+    font-size: 0.58rem;
+    margin-bottom: 1px;
+  }
+
+  .code-digits {
+    font-size: 1.35rem;
+    letter-spacing: 5px;
+    min-height: 28px;
+  }
+
+  .keypad {
+    gap: 5px;
+  }
+
+  .key {
+    padding: 7px 4px;
+    font-size: 0.95rem;
+    border-radius: 7px;
+  }
+
+  .key-clear,
+  .key-enter {
+    font-size: 0.76rem;
+  }
