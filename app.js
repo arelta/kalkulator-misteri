@@ -1,4 +1,5 @@
 const STORAGE_KEY = "kalkulator_misteri_save_v1";
+const REWARDS_KEY = "kalkulator_misteri_rewards_v1";
 
 let gameState = {
   currentLevelIndex: 0,
@@ -7,6 +8,12 @@ let gameState = {
   hints: 2,
   currentInput: "",
   muted: false
+};
+
+let rewardState = {
+  allCompleted: false,
+  unlockedSkins: ["default"],
+  activeSkin: "default"
 };
 
 let audioCtx = null;
@@ -43,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const elChapterList = document.getElementById("chapter-list");
   const elHowtoOverlay = document.getElementById("howto-overlay");
   const elBtnMute = document.getElementById("btn-mute");
+  const elSkinDefaultBtn = document.getElementById("skin-default");
+  const elSkinGoldBtn = document.getElementById("skin-gold");
 
   const elHudLevel = document.getElementById("hud-level");
   const elHudAttempts = document.getElementById("hud-attempts");
@@ -69,6 +78,49 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateMuteButton() {
     if (!elBtnMute) return;
     elBtnMute.textContent = gameState.muted ? "🔇 SFX OFF" : "🔊 SFX ON";
+  }
+
+  function applySkin() {
+    document.body.classList.remove("skin-gold");
+    if (rewardState.activeSkin === "gold" && rewardState.unlockedSkins.includes("gold")) {
+      document.body.classList.add("skin-gold");
+    }
+
+    if (elSkinDefaultBtn) {
+      elSkinDefaultBtn.classList.toggle("active", rewardState.activeSkin === "default");
+    }
+
+    if (elSkinGoldBtn) {
+      const isUnlocked = rewardState.unlockedSkins.includes("gold");
+      elSkinGoldBtn.classList.toggle("locked", !isUnlocked);
+      elSkinGoldBtn.classList.toggle("active", isUnlocked && rewardState.activeSkin === "gold");
+      elSkinGoldBtn.textContent = isUnlocked ? "🟡 Cyber Gold" : "🔒 Cyber Gold (Tamat Semua)";
+    }
+  }
+
+  function loadRewards() {
+    try {
+      const saved = localStorage.getItem(REWARDS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        rewardState.allCompleted = Boolean(parsed.allCompleted);
+        rewardState.unlockedSkins = Array.isArray(parsed.unlockedSkins) && parsed.unlockedSkins.length
+          ? parsed.unlockedSkins
+          : ["default"];
+        rewardState.activeSkin = parsed.activeSkin || "default";
+      }
+    } catch (e) {
+      console.warn("Gagal memuat reward:", e);
+    }
+    applySkin();
+  }
+
+  function saveRewards() {
+    try {
+      localStorage.setItem(REWARDS_KEY, JSON.stringify(rewardState));
+    } catch (e) {
+      console.warn("Gagal menyimpan reward:", e);
+    }
   }
 
   function loadProgress() {
@@ -120,6 +172,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (elGameplayScreen) elGameplayScreen.classList.add("hidden");
     if (elStartScreen) elStartScreen.classList.remove("hidden");
 
+    applySkin();
+
     const hasSaved = loadProgress();
     if (elBtnContinue) {
       if (hasSaved && gameState.currentLevelIndex > 0 && gameState.currentLevelIndex < GAME_LEVELS.length) {
@@ -134,9 +188,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showFinalCompletion() {
     if (!elModalOverlay) return;
+
+    rewardState.allCompleted = true;
+    if (!rewardState.unlockedSkins.includes("gold")) {
+      rewardState.unlockedSkins.push("gold");
+    }
+    rewardState.activeSkin = "gold";
+    saveRewards();
+    applySkin();
+
     elModalTitle.textContent = "SELURUH MISI SELESAI!";
-    elModalMessage.textContent = `Selamat! Kamu berhasil membobol semua brankas dengan total skor akhir: ${gameState.score}.`;
-    elModalSolution.textContent = "Semua misi (Tutorial s/d Chapter 10) telah berhasil diselesaikan!";
+    elModalMessage.textContent = `Selamat! Kamu menamatkan semua misi dengan skor akhir ${gameState.score}. Reward Skin "Cyber Gold" terbuka dan siap dipilih saat memulai game kembali!`;
+    elModalSolution.textContent = "Semua misi (Tutorial s/d Chapter 10) telah selesai. Tema Cyber Gold tersimpan otomatis di perangkatmu.";
     elBtnNext.textContent = "Kembali ke Menu Utama";
     elBtnNext.onclick = () => {
       try {
@@ -265,6 +328,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Tombol Pilih Skin
+  if (elSkinDefaultBtn) {
+    elSkinDefaultBtn.addEventListener("click", () => {
+      playTone(520, "sine", 0.08);
+      rewardState.activeSkin = "default";
+      saveRewards();
+      applySkin();
+    });
+  }
+
+  if (elSkinGoldBtn) {
+    elSkinGoldBtn.addEventListener("click", () => {
+      if (!rewardState.unlockedSkins.includes("gold")) {
+        playTone(220, "sawtooth", 0.14);
+        alert("Selesaikan seluruh misi sampai Chapter 10 untuk membuka Reward Skin Cyber Gold!");
+        return;
+      }
+      playTone(680, "sine", 0.1);
+      rewardState.activeSkin = "gold";
+      saveRewards();
+      applySkin();
+    });
+  }
+
   // Tombol Top Bar & Start Screen
   if (elBtnMute) {
     elBtnMute.addEventListener("click", () => {
@@ -281,6 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
       gameState = { currentLevelIndex: 0, score: 0, attempts: 3, hints: 2, currentInput: "", muted: gameState.muted };
+      applySkin();
       enterGameplay(0);
     });
   }
@@ -288,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (elBtnContinue) {
     elBtnContinue.addEventListener("click", () => {
       loadProgress();
+      applySkin();
       enterGameplay(gameState.currentLevelIndex);
     });
   }
@@ -392,6 +481,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  loadRewards();
   renderChapterPills();
   showStartScreen();
 });
