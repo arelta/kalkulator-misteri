@@ -1,4 +1,4 @@
-const CACHE_NAME = "kalkulator-misteri-v4";
+const CACHE_NAME = "kalkulator-misteri-v5";
 const ASSETS = [
   "./",
   "./index.html",

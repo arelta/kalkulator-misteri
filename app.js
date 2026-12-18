@@ -154,6 +154,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function resetAllGameAndRewards() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(REWARDS_KEY);
+    } catch (e) {
+      console.warn("Gagal mereset penyimpanan:", e);
+    }
+
+    rewardState = {
+      allCompleted: false,
+      unlockedSkins: ["default"],
+      activeSkin: "default"
+    };
+
+    gameState = {
+      currentLevelIndex: 0,
+      score: 0,
+      attempts: 3,
+      hints: 2,
+      currentInput: "",
+      muted: gameState.muted
+    };
+
+    applySkin();
+    showStartScreen();
+  }
+
   function updateHUD() {
     const level = GAME_LEVELS[gameState.currentLevelIndex];
     if (elHudLevel) elHudLevel.textContent = level ? level.chapter : "SELESAI";
@@ -370,6 +397,16 @@ document.addEventListener("DOMContentLoaded", () => {
       gameState = { currentLevelIndex: 0, score: 0, attempts: 3, hints: 2, currentInput: "", muted: gameState.muted };
       applySkin();
       enterGameplay(0);
+    });
+  }
+
+  const btnResetAll = document.getElementById("btn-reset-all");
+  if (btnResetAll) {
+    btnResetAll.addEventListener("click", () => {
+      if (confirm("Reset total progres misi dan kunci kembali reward skin Cyber Gold?")) {
+        playTone(240, "sawtooth", 0.14);
+        resetAllGameAndRewards();
+      }
     });
   }
 
